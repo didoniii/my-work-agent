@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>냠냠키트 | 오늘도 맛있는 한 끼</title>
+<style>
+/* 색상은 이곳에서 한 번에 수정하세요. */
+:root{--orange:#F47C20;--yellow:#FFDB72;--cream:#FFF8EA;--ink:#4B3021;--muted:#795C49}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,sans-serif;line-height:1.6}main,header,footer{max-width:1000px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}header img{width:58px;height:58px} .brand{display:flex;align-items:center;gap:10px}.brand strong{font-size:26px;color:#b94d08}.brand small{display:block;color:var(--muted)}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(26px,5vw,42px);line-height:1.3}h2{font-size:23px}h3{font-size:17px}.hero{background:var(--yellow);border-radius:24px;padding:28px;display:flex;align-items:center;gap:20px}.hero div{flex:1}.hero img{width:35%;max-width:260px;border-radius:20px}.section{margin-top:32px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.product,.panel{background:white;border-radius:18px;overflow:hidden;box-shadow:0 3px 15px #63401c12}.product-body,.panel{padding:18px}.photo{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.placeholder{display:grid;place-items:center;background:var(--yellow);text-align:center;padding:10px;font-weight:bold}.price{font-size:19px;font-weight:800;color:#b94d08}.description,small{color:var(--muted)}button,.button{border:0;border-radius:12px;background:#C95308;color:white;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.5;cursor:not-allowed}.product button{width:100%;margin-top:10px}.secondary{background:#FCE8BF;color:var(--ink)}.cart-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #eee}.cart-row strong{flex:1;min-width:110px}.cart-row button{padding:8px 12px}.total{text-align:right;font-size:21px;font-weight:bold;margin:16px 0}label{display:block;margin:12px 0 4px;font-weight:700}input{width:100%;padding:13px;border:1px solid #cbb9a9;border-radius:10px;font:inherit}form button{width:100%;margin-top:16px}.notice{padding:14px;background:#FFF0C9;border-radius:12px;margin:12px 0}footer{text-align:center;color:var(--muted);font-size:13px}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #88521c;outline-offset:3px}[hidden]{display:none!important}@media(max-width:650px){main,header,footer{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.product-body{padding:12px}.hero{padding:18px}.hero img{width:32%}.brand strong{font-size:22px}.brand small{font-size:11px}header .button{padding:10px;font-size:13px}.description{font-size:13px}.cart-row{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="img/logo.svg" alt="냠냠키트 로고"><div><strong>냠냠키트</strong><small>오늘도 맛있는 한 끼</small></div></div><a class="button" href="#cart">장바구니 (<span id="count">0</span>)</a></header>
+<main>
+<section class="hero"><div><p>1~2인 가구를 위한 밀키트</p><h1>요리는 간편하게,<br>한 끼는 맛있게!</h1><p>오늘 저녁, 냠냠키트 어때요?</p><a class="button" href="#menu">메뉴 만나보기</a></div><img src="img/bulgogi.png" alt="간장불고기 일러스트"></section>
+<section class="section" id="menu"><h2>오늘의 추천 밀키트</h2><p id="status" role="status">상품을 불러오는 중입니다.</p><div id="products" class="grid"></div></section>
+<section class="section" id="cart"><h2>장바구니</h2><div class="panel"><div id="cart-list"></div><div class="total">합계 <span id="total">0원</span></div></div></section>
+<section class="section"><h2>주문서</h2><div class="panel"><p>결제 없이 주문만 접수하는 연습용 쇼핑몰입니다.</p><form id="order-form"><label for="name">주문자 이름</label><input id="name" required maxlength="50" autocomplete="name" placeholder="이름을 입력해 주세요"><label for="phone">연락처</label><input id="phone" type="tel" required maxlength="30" autocomplete="tel" placeholder="010-1234-5678"><p class="notice">연습용이므로 실제 개인정보 대신 가상의 이름과 연락처를 입력해 주세요. 입력 정보는 주문 확인을 위해 데이터베이스에 저장됩니다.</p><label><input type="checkbox" id="consent" required style="width:auto"> 주문 정보 저장에 동의합니다.</label><button id="submit" type="submit" disabled>주문 접수하기</button></form><p id="message" role="status" aria-live="polite"></p></div></section>
+</main><footer>© 냠냠키트 · 연습용 쇼핑몰 · 실제 결제 및 배송 없음</footer>
+<!-- Supabase 공식 자바스크립트 라이브러리 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// 아래 두 줄만 본인의 공개 프로젝트 정보로 변경하세요.
+const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+const SUPABASE_KEY = 'YOUR-PUBLISHABLE-OR-ANON-KEY';
+const $ = id => document.getElementById(id);
+const won = n => n.toLocaleString('ko-KR') + '원';
+const STORAGE = 'nyamnyam-cart-v1';
+let db, products = [], cart = {}, ready = false, busy = false;
+// 장바구니에는 상품 ID와 수량만 저장합니다. 개인정보는 저장하지 않습니다.
+try { const saved = JSON.parse(localStorage.getItem(STORAGE) || '{}'); if(saved && typeof saved === 'object' && !Array.isArray(saved)) for(const [id,q] of Object.entries(saved)) if(/^\d+$/.test(id)&&Number.isInteger(q)&&q>0&&q<=99) cart[id]=q; } catch(e) {}
+function save(){try{localStorage.setItem(STORAGE,JSON.stringify(cart));}catch(e){$('message').textContent='브라우저에 장바구니를 저장할 수 없습니다.';}}
+// 데이터베이스에서 읽은 문구는 HTML이 아닌 일반 텍스트로 표시합니다.
+function el(tag, text, cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;}
+function button(text, fn, cls){const b=el('button',text,cls);b.type='button';b.addEventListener('click',fn);return b;}
+function renderProducts(){ $('products').replaceChildren(); for(const p of products){const card=el('article',undefined,'product');const fallback=()=>el('div',p.name,'photo placeholder');let photo=fallback();if(p.image_url){try{const url=new URL(p.image_url,location.href);if(['https:','http:'].includes(url.protocol)){photo=el('img',undefined,'photo');photo.src=url.href;photo.alt=p.name;photo.loading='lazy';photo.addEventListener('error',()=>photo.replaceWith(fallback()),{once:true});}}catch(e){}}const body=el('div',undefined,'product-body');body.append(el('h3',p.name),el('p',p.description,'description'),el('div',won(p.price),'price'),button('장바구니 담기',()=>change(p.id,1)));card.append(photo,body);$('products').append(card);}}
+function change(id,delta){if(!ready||busy)return;const q=Math.min(99,(cart[id]||0)+delta);if(q<=0)delete cart[id];else cart[id]=q;save();renderCart();}
+function items(){return products.filter(p=>cart[p.id]>0).map(p=>({product_id:p.id,name:p.name,price:p.price,quantity:cart[p.id]}));}
+function renderCart(){const list=$('cart-list');list.replaceChildren();const rows=items();if(!rows.length)list.append(el('p',ready?'장바구니가 비어 있습니다.':'상품 연결 후 장바구니를 확인할 수 있습니다.'));for(const p of rows){const row=el('div',undefined,'cart-row');const minus=button('−',()=>change(p.product_id,-1),'secondary');minus.setAttribute('aria-label',p.name+' 수량 줄이기');const plus=button('+',()=>change(p.product_id,1),'secondary');plus.setAttribute('aria-label',p.name+' 수량 늘리기');row.append(el('strong',p.name),minus,el('span',String(p.quantity)),plus,el('span',won(p.price*p.quantity)),button('삭제',()=>change(p.product_id,-p.quantity),'secondary'));list.append(row);} $('count').textContent=rows.reduce((a,p)=>a+p.quantity,0);$('total').textContent=won(rows.reduce((a,p)=>a+p.price*p.quantity,0));$('submit').disabled=!ready||busy||!rows.length;}
+// 판매 중인 상품만 조회합니다.
+async function load(){try{if(SUPABASE_URL.includes('YOUR-PROJECT')||SUPABASE_KEY.startsWith('YOUR-'))throw new Error('설정 필요');db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});const {data,error}=await db.from('products').select('id,name,price,description,image_url').eq('is_active',true).order('id');if(error)throw error;products=data;ready=true;for(const id of Object.keys(cart))if(!products.some(p=>String(p.id)===id))delete cart[id];save();renderProducts();$('status').textContent=products.length?'간편하게 준비하는 맛있는 한 끼':'현재 판매 중인 상품이 없습니다.';}catch(e){$('status').textContent='상품을 불러오지 못했습니다. 공개 키, 프로젝트 주소, SQL 실행 여부를 확인해 주세요.';console.error(e);}renderCart();}
+// 주문은 INSERT만 실행합니다. .select()를 붙이지 마세요.
+$('order-form').addEventListener('submit',async e=>{e.preventDefault();if(!ready||busy)return;const rows=items();const name=$('name').value.trim(),phone=$('phone').value.trim();if(!rows.length||!name||!/^\+?[0-9\s()-]{7,30}$/.test(phone)||phone.replace(/\D/g,'').length<7){$('message').textContent='상품, 이름과 연락처를 확인해 주세요.';return;}busy=true;renderCart();$('message').textContent='주문을 접수하고 있습니다.';try{const {error}=await db.from('orders').insert({customer_name:name,phone,items:rows,total:rows.reduce((a,p)=>a+p.price*p.quantity,0)});if(error)throw error;cart={};save();$('order-form').reset();$('message').textContent='주문이 완료되었습니다! 냠냠키트를 이용해 주셔서 감사합니다.';}catch(e){$('message').textContent='주문 접수 결과를 확인하지 못했습니다. 중복 주문 방지를 위해 관리자에게 저장 여부를 확인해 주세요.';console.error(e);}finally{busy=false;renderCart();}});
+renderCart();load();
+</script>
+</body>
+</html>
