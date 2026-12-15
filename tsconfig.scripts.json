@@ -1,0 +1,6 @@
+{
+  "//": "시험 · 화면 확인 스크립트 검사용. 앱 빌드(npm run build)는 tsconfig.json(src · vite.config.ts)만 본다 — 받은 소스만으로 빌드되게(5차).",
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["scripts/**/*.ts", "src"]
+}
